@@ -16,7 +16,7 @@ use WEBcoast\EditableMenus\Configuration\MenuConfiguration;
 /**
  * Renders an editable menu with the core menu processor.
  *
- * The pages selected in the menu field of the site root page are passed to the
+ * The pages selected in the menu field of the current site's root page are passed to the
  * menu processor as `special = list`, so all its options (e.g. `levels`,
  * `expandAll`, `dataProcessing`) can be used as well.
  *
@@ -29,8 +29,6 @@ use WEBcoast\EditableMenus\Configuration\MenuConfiguration;
  *     as = footerMenu
  *     # optional, defaults to the "levels" option of the menu configuration or 1
  *     levels = 2
- *     # optional, defaults to the root page of the current site
- *     rootPage = 1
  * }
  */
 class EditableMenuProcessor implements DataProcessorInterface
@@ -67,11 +65,7 @@ class EditableMenuProcessor implements DataProcessorInterface
             return $processedData;
         }
 
-        $rootPageId = (int)$cObj->stdWrapValue('rootPage', $processorConfiguration, 0);
-        if ($rootPageId <= 0) {
-            $rootPageId = $this->getSiteRootPageId($cObj);
-        }
-
+        $rootPageId = $this->getSiteRootPageId($cObj);
         $pageIds = $rootPageId > 0 ? $this->getMenuPageIds($menu, $rootPageId) : [];
         if ($pageIds === []) {
             return $processedData;
@@ -82,8 +76,6 @@ class EditableMenuProcessor implements DataProcessorInterface
             $menuProcessorConfiguration['if.'],
             $menuProcessorConfiguration['menu'],
             $menuProcessorConfiguration['menu.'],
-            $menuProcessorConfiguration['rootPage'],
-            $menuProcessorConfiguration['rootPage.'],
             $menuProcessorConfiguration['as.'],
         );
         $menuProcessorConfiguration['as'] = $as;

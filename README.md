@@ -151,8 +151,8 @@ Each menu item has the same structure as the items of TYPO3's `menu` data proces
 #### Data processor `editable-menu`
 
 The data processor renders a menu with TYPO3's `menu` data processor. The pages selected in the
-menu field of the site root page are passed to it as `special = list`, in the order the editor
-selected them.
+menu field of the current site's root page are passed to it as `special = list`, in the order the
+editor selected them.
 
 ```typo3_typoscript
 page = PAGE
@@ -178,7 +178,6 @@ page.10 {
 | `menu` | `string` / stdWrap | – (required) | Identifier of the menu, e.g. `footer`. |
 | `as` | `string` / stdWrap | `menu` + identifier in UpperCamelCase, e.g. `menuFooter` | Name of the template variable. |
 | `levels` | `int` / stdWrap | `levels` of the menu configuration, otherwise `1` | Number of menu levels. |
-| `rootPage` | `int` / stdWrap | Root page of the current site | Page whose menu field is used. |
 | `if` | `if` function | – | Only render the menu if the condition is met. |
 
 All other options of TYPO3's `menu` data processor can be used as well, e.g. `expandAll`,
