@@ -1,0 +1,2 @@
+# cat=basic; type=boolean; label=Disable automatic injection: Do not add the data processing for the menus to "page.20.dataProcessing" automatically. Enable this if your page is not rendered with FLUIDTEMPLATE in "page.20" (e.g. with PAGEVIEW) and use the "editable-menu" data processor in your own TypoScript instead.
+disableAutomaticInjection = 0

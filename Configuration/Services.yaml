@@ -15,3 +15,11 @@ services:
         tags:
             - name: event.listener
               identifier: editable-menues_fields_listener
+
+    WEBcoast\EditableMenus\DataProcessing\EditableMenuProcessor:
+        public: true
+        # The injected core menu processor holds state per call, so each usage needs its own instance
+        shared: false
+        tags:
+            - name: data.processor
+              identifier: editable-menu
