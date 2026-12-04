@@ -14,7 +14,6 @@ declare(strict_types=1);
                 'exclude' => $configuration['exclude'] ?? true,
                 'config' => [
                     'type' => 'group',
-                    'internal_type' => 'db',
                     'allowed' => 'pages',
                     'MM' => 'tx_editablemenus_menu_pages_mm',
                     'MM_match_fields' => [

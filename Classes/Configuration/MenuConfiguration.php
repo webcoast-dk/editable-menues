@@ -17,7 +17,9 @@ class MenuConfiguration implements SingletonInterface
     {
         foreach ($packageManager->getActivePackages() as $package) {
             if (file_exists($menuConfigFile = $package->getPackagePath() . 'Configuration/Menus.php')) {
-                $addedMenus = require_once $menuConfigFile;
+                // `require` instead of `require_once`: with `require_once`, every further instance
+                // would get `true` instead of the configuration, as the file was already included
+                $addedMenus = require $menuConfigFile;
                 foreach ($addedMenus as $menu => &$configuration) {
                     if (!array_key_exists($menu, $this->menus)) {
                         $configuration['extension'] = $package->getValueFromComposerManifest('extra')?->{'typo3/cms'}?->{'extension-key'};

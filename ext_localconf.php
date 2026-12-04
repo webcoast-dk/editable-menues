@@ -3,6 +3,18 @@
 declare(strict_types=1);
 
 (function() {
+    try {
+        $disableAutomaticInjection = (bool)\TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Configuration\ExtensionConfiguration::class)
+            ->get('editable_menus', 'disableAutomaticInjection');
+    } catch (\TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationExtensionNotConfiguredException|\TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExistException) {
+        // Not configured yet: keep the automatic injection
+        $disableAutomaticInjection = false;
+    }
+
+    if ($disableAutomaticInjection) {
+        return;
+    }
+
     $menuConfiguration = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\WEBcoast\EditableMenus\Configuration\MenuConfiguration::class);
 
     if (!empty($menuConfiguration->getActiveMenus())) {
