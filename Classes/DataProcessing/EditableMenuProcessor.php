@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WEBcoast\EditableMenus\DataProcessing;
 
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Site\Entity\Site;
@@ -39,6 +40,7 @@ class EditableMenuProcessor implements DataProcessorInterface
         protected readonly MenuConfiguration $menuConfiguration,
         protected readonly MenuProcessor $menuProcessor,
         protected readonly ConnectionPool $connectionPool,
+        protected readonly Context $context,
     ) {}
 
     public function process(ContentObjectRenderer $cObj, array $contentObjectConfiguration, array $processorConfiguration, array $processedData): array
@@ -66,7 +68,7 @@ class EditableMenuProcessor implements DataProcessorInterface
         }
 
         $rootPageId = $this->getSiteRootPageId($cObj);
-        $pageIds = $rootPageId > 0 ? $this->getMenuPageIds($menu, $rootPageId) : [];
+        $pageIds = $rootPageId > 0 ? $this->getMenuPageIds($menu, $this->getWorkspaceVersionId($rootPageId)) : [];
         if ($pageIds === []) {
             return $processedData;
         }
@@ -93,6 +95,34 @@ class EditableMenuProcessor implements DataProcessorInterface
         $site = $cObj->getRequest()->getAttribute('site');
 
         return $site instanceof Site ? $site->getRootPageId() : 0;
+    }
+
+    /**
+     * In a workspace, the relations of a changed root page are stored for its workspace version,
+     * so the menu items have to be read with the uid of that version.
+     */
+    protected function getWorkspaceVersionId(int $pageId): int
+    {
+        $workspaceId = (int)$this->context->getPropertyFromAspect('workspace', 'id', 0);
+        if ($workspaceId <= 0) {
+            return $pageId;
+        }
+
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('pages');
+        $queryBuilder->getRestrictions()->removeAll();
+        $versionId = $queryBuilder
+            ->select('uid')
+            ->from('pages')
+            ->where(
+                $queryBuilder->expr()->eq('t3ver_oid', $queryBuilder->createNamedParameter($pageId, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq('t3ver_wsid', $queryBuilder->createNamedParameter($workspaceId, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq('deleted', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT))
+            )
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
+
+        return $versionId !== false ? (int)$versionId : $pageId;
     }
 
     /**

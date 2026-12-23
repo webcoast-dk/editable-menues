@@ -31,11 +31,13 @@ page.20.dataProcessing.%1$d {
     if.isTrue.cObject {
         table = pages
         select {
+            selectFields = {#pages}.*
             pidInList.data = leveluid:0
             recursive = 10
             join = tx_editablemenus_menu_pages_mm m ON m.uid_foreign=pages.uid
             where {
-                data = leveluid:0
+                data = levelfield:0,_ORIG_uid
+                ifEmpty.data = leveluid:0
                 wrap = {#m.field_name} = "%5$s_menu" AND {#m.uid_local}=|
             }
             orderBy = m.sorting asc
@@ -52,11 +54,13 @@ page.20.dataProcessing.%1$d {
     special.value.cObject {
         table = pages
         select {
+            selectFields = {#pages}.*
             pidInList.data = leveluid:0
             recursive = 10
             join = tx_editablemenus_menu_pages_mm m ON m.uid_foreign=pages.uid
             where {
-                data = leveluid:0
+                data = levelfield:0,_ORIG_uid
+                ifEmpty.data = leveluid:0
                 wrap = {#m.field_name} = "%5$s_menu" AND {#m.uid_local}=|
             }
             orderBy = m.sorting asc
