@@ -30,6 +30,8 @@ use WEBcoast\EditableMenus\Configuration\MenuConfiguration;
  *     as = footerMenu
  *     # optional, defaults to the "levels" option of the menu configuration or 1
  *     levels = 2
+ *     # optional, defaults to 1: show the selected pages even if they are hidden in menus
+ *     includeNotInMenu = 0
  * }
  */
 class EditableMenuProcessor implements DataProcessorInterface
@@ -85,6 +87,10 @@ class EditableMenuProcessor implements DataProcessorInterface
         $menuProcessorConfiguration['special.'] = ['value' => implode(',', $pageIds)];
         if (!isset($menuProcessorConfiguration['levels']) && !isset($menuProcessorConfiguration['levels.'])) {
             $menuProcessorConfiguration['levels'] = (int)($menus[$menu]['levels'] ?? 1);
+        }
+        // The editor selected the pages explicitly, so they are shown even if they are hidden in menus ("nav_hide")
+        if (!isset($menuProcessorConfiguration['includeNotInMenu']) && !isset($menuProcessorConfiguration['includeNotInMenu.'])) {
+            $menuProcessorConfiguration['includeNotInMenu'] = 1;
         }
 
         return $this->menuProcessor->process($cObj, $contentObjectConfiguration, $menuProcessorConfiguration, $processedData);
