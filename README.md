@@ -125,6 +125,7 @@ There are two ways to get the menus into your page template:
 | Works with | Every data processing configuration: `PAGEVIEW`, `FLUIDTEMPLATE`, content elements | Only a `FLUIDTEMPLATE` in `page.20` |
 | Configuration | Explicit, in your TypoScript | None, added for every active menu |
 | Active | When you configure it | By default, can be disabled in the extension configuration |
+| Pages with "Hide in menu" | Shown (`includeNotInMenu = 1` by default) | Not shown |
 
 For new projects, and in particular with `PAGEVIEW` (TYPO3 13 and later), use the data processor
 and disable the automatic injection.
@@ -178,7 +179,12 @@ page.10 {
 | `menu` | `string` / stdWrap | – (required) | Identifier of the menu, e.g. `footer`. |
 | `as` | `string` / stdWrap | `menu` + identifier in UpperCamelCase, e.g. `menuFooter` | Name of the template variable. |
 | `levels` | `int` / stdWrap | `levels` of the menu configuration, otherwise `1` | Number of menu levels. |
+| `includeNotInMenu` | `bool` / stdWrap | `1` | Show selected pages even if "Hide in menu" (`nav_hide`) is set. Set it to `0` to hide them. |
 | `if` | `if` function | – | Only render the menu if the condition is met. |
+
+The pages are selected explicitly by the editor, so the processor shows them even if "Hide in menu" is set
+(e.g. legal pages in a footer menu). Unlike the core `menu` data processor, `includeNotInMenu` therefore defaults
+to `1`. The automatic injection does not include these pages.
 
 All other options of TYPO3's `menu` data processor can be used as well, e.g. `expandAll`,
 `includeSpacer`, `titleField` or nested `dataProcessing` for the menu items. The options `special`
