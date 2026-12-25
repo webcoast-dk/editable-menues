@@ -219,3 +219,17 @@ The name of the template variable (e.g. `menuFooter`) stays the same. Please als
 * **Pages outside the page tree of the site:** The data processor shows them if they are selected. The automatic
   injection only considered pages up to 10 levels below the root page.
 * **Empty menus:** The template variable is now an empty list. With the automatic injection, it was not set.
+
+## Development
+
+The functional tests render menus with the `editable-menu` data processor. They run in Docker containers, no local
+PHP or Composer is needed:
+
+```shell
+Build/Scripts/runTests.sh -t 14 -p 8.5
+```
+
+`-t` sets the TYPO3 version (`12`, `13` or `14`) and `-p` the PHP version (`8.2` to `8.6`, for
+TYPO3 12 up to `8.4`). Options for PHPUnit can be added after `--`, e.g. `-- --filter workspace`.
+
+GitHub Actions runs the tests with all supported combinations for every push and pull request.

@@ -1,0 +1,12 @@
+"be_users"
+,"uid","pid","username","admin","deleted","disable"
+,1,0,"admin",1,0,0
+"sys_workspace"
+,"uid","pid","title","deleted"
+,1,0,"Test workspace",0
+"pages"
+,"uid","pid","sorting","title","slug","is_siteroot","t3ver_oid","t3ver_wsid","t3ver_state","footer_menu"
+,100,0,1,"Home","/",1,1,1,0,1
+"tx_editablemenus_menu_pages_mm"
+,"uid_local","uid_foreign","sorting","field_name"
+,100,2,1,"footer_menu"

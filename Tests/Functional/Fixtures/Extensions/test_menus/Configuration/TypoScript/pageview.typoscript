@@ -1,0 +1,5 @@
+config.disableAllHeaderCode = 1
+
+page = PAGE
+page.10 = PAGEVIEW
+page.10.paths.10 = EXT:test_menus/Resources/Private/PageView/
