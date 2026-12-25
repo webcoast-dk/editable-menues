@@ -70,7 +70,7 @@ return [
 | `description` | `string` | `LLL:EXT:{ext-key}/Resources/Private/Language/Menus.xlf:{menu-identifier}.description` | Description of the menu field. Can be a `LLL:` reference. |
 | `exclude` | `bool` | `true` | Make the menu field an exclude field, so editors need explicit permission to see it. |
 | `displayCond` | `string` | `FIELD:is_siteroot:=:1` | Display condition of the menu field. Supports all valid `displayCond` values. By default, the field is only shown on site root pages. |
-| `levels` | `int` | `1` | Number of menu levels rendered by default (automatic injection and data processor). |
+| `levels` | `int` | `1` | Number of menu levels rendered by default. |
 | `disabled` | `bool` | `false` | Disable a previously defined menu: the field is not shown in the backend and its database column is not generated. |
 
 ## Override existing menus
@@ -118,20 +118,11 @@ and `{menu-identifier}` is the menu identifier like `header` or `footer_lower`.
 
 ### Rendering the menus
 
-There are two ways to get the menus into your page template:
+Add the menus to your page template with the data processor `editable-menu`. It works with every data
+processing configuration: `PAGEVIEW`, `FLUIDTEMPLATE` and content elements.
 
-| | Data processor `editable-menu` | Automatic injection |
-|---|---|---|
-| Works with | Every data processing configuration: `PAGEVIEW`, `FLUIDTEMPLATE`, content elements | Only a `FLUIDTEMPLATE` in `page.20` |
-| Configuration | Explicit, in your TypoScript | None, added for every active menu |
-| Active | When you configure it | By default, can be disabled in the extension configuration |
-| Pages with "Hide in menu" | Shown (`includeNotInMenu = 1` by default) | Not shown |
-
-For new projects, and in particular with `PAGEVIEW` (TYPO3 13 and later), use the data processor
-and disable the automatic injection.
-
-In both cases, the variable that holds the menu in the Fluid template is by default generated from
-the identifier by converting the snake_case to UpperCamelCase and prepending `menu` to it:
+The variable that holds the menu in the Fluid template is by default generated from the identifier by
+converting the snake_case to UpperCamelCase and prepending `menu` to it:
 
 * Identifier `header` becomes `menuHeader` in the Fluid template
 * Identifier `footer_lower` becomes `menuFooterLower`
@@ -184,7 +175,7 @@ page.10 {
 
 The pages are selected explicitly by the editor, so the processor shows them even if "Hide in menu" is set
 (e.g. legal pages in a footer menu). Unlike the core `menu` data processor, `includeNotInMenu` therefore defaults
-to `1`. The automatic injection does not include these pages.
+to `1`.
 
 All other options of TYPO3's `menu` data processor can be used as well, e.g. `expandAll`,
 `includeSpacer`, `titleField` or nested `dataProcessing` for the menu items. The options `special`
@@ -194,52 +185,37 @@ The processor throws an exception for configuration errors, i.e. if `menu` is mi
 menu that is not configured. A disabled menu, or a menu without selected pages, results in an empty
 list, so the template can check it with `<f:if condition="{menuFooter}">`.
 
-#### Automatic injection
-
-By default, the extension adds a data processor for each active menu to `page.20.dataProcessing`
-(starting at key `100`), assuming your page is rendered by a `FLUIDTEMPLATE` in `page.20`.
-No configuration is needed in this case, and you can still override the generated TypoScript, e.g.
-to add sub data processors.
-
-If your page is rendered differently, e.g. with `PAGEVIEW` in `page.10`, the generated configuration
-has no effect. Use the data processor instead and disable the automatic injection in the extension
-configuration:
-
-| Setting | Type | Default | Description |
-|---|---|---|---|
-| `disableAutomaticInjection` | `bool` | `false` | Do not add the menus to `page.20.dataProcessing`. |
-
-Change it in *Admin Tools > Settings > Extension Configuration > editable_menus*, or in
-`config/system/settings.php`:
-
-```php
-'EXTENSIONS' => [
-    'editable_menus' => [
-        'disableAutomaticInjection' => '1',
-    ],
-],
-```
-
-#### Migrating from the automatic injection
-
-Projects using `PAGEVIEW` sometimes copy the generated configuration with
-`dataProcessing < page.20.dataProcessing`. Replace this with the data processor and disable the
-automatic injection:
-
-```diff
- page.10 = PAGEVIEW
- page.10 {
--    dataProcessing < page.20.dataProcessing
-     dataProcessing {
-+        5 = editable-menu
-+        5.menu = footer
-+
-         10 = menu
-         10 {
-```
-
-The template variable (`menuFooter`) stays the same, so the templates don't need to be changed.
-
 ### SQL
 All necessary SQL to update the database is generated for all configured menus
 and will be shown/executed with the next database compare/schema update.
+
+## Upgrading from v1 to v2
+
+Version 2 removes the automatic injection of the menus into `page.20.dataProcessing` and the extension
+configuration `disableAutomaticInjection`. The menu configuration, the page fields and the database schema are
+unchanged, so no data has to be migrated.
+
+If you already use the `editable-menu` data processor for all menus, only remove `disableAutomaticInjection` from
+`config/system/settings.php`.
+
+Otherwise, add the data processor for each menu you use. **Without it, the menu is missing in the frontend, and no
+error is shown.**
+
+```typo3_typoscript
+page.20.dataProcessing {
+    30 = editable-menu
+    30.menu = footer
+}
+```
+
+The name of the template variable (e.g. `menuFooter`) stays the same. Please also check the following:
+
+* **Copied configuration:** Remove `dataProcessing < page.20.dataProcessing`, if it was only used to copy the
+  generated menus.
+* **Overrides:** Move changes of the generated configuration (`page.20.dataProcessing.100` and following), e.g. sub
+  data processors, to your own data processor configuration.
+* **Pages with "Hide in menu":** The data processor shows them, the automatic injection did not. Set
+  `includeNotInMenu = 0` to hide them.
+* **Pages outside the page tree of the site:** The data processor shows them if they are selected. The automatic
+  injection only considered pages up to 10 levels below the root page.
+* **Empty menus:** The template variable is now an empty list. With the automatic injection, it was not set.
