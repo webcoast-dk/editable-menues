@@ -4,6 +4,7 @@
     "keywords": ["typo3", "cms", "menu", "menus", "editors", "dynamic"],
     "type": "typo3-cms-extension",
     "minimum-stability": "dev",
+    "prefer-stable": true,
     "license": "GPL-3.0-or-later",
     "authors": [
         {
@@ -15,9 +16,26 @@
         "typo3/cms-core": "^12.4 || ^13.4 || ^14.0",
         "typo3/cms-frontend": "^12.4 || ^13.4 || ^14.0"
     },
+    "require-dev": {
+        "typo3/cms-workspaces": "^12.4 || ^13.4 || ^14.0",
+        "typo3/testing-framework": "^8.2 || ^9.0"
+    },
     "autoload": {
         "psr-4": {
             "WEBcoast\\EditableMenus\\": "Classes"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WEBcoast\\EditableMenus\\Tests\\": "Tests"
+        }
+    },
+    "config": {
+        "bin-dir": ".Build/bin",
+        "vendor-dir": ".Build/vendor",
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
         }
     },
     "extra": {
@@ -25,7 +43,8 @@
             "dev-main": "2.x-dev"
         },
         "typo3/cms": {
-            "extension-key": "editable_menus"
+            "extension-key": "editable_menus",
+            "web-dir": ".Build/public"
         }
     }
 }

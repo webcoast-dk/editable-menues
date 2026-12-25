@@ -1,0 +1,14 @@
+{
+    "name": "webcoast/test-menus",
+    "description": "Menu configuration and templates for the functional tests",
+    "type": "typo3-cms-extension",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "webcoast/editable-menus": "*"
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "test_menus"
+        }
+    }
+}

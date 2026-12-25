@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+    push:
+        branches:
+            - '**'
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    functional:
+        name: TYPO3 ${{ matrix.typo3 }}, PHP ${{ matrix.php }}
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                typo3: ['12', '13', '14']
+                php: ['8.2', '8.3', '8.4', '8.5', '8.6']
+                exclude:
+                    # TYPO3 12 supports PHP up to 8.4
+                    -   typo3: '12'
+                        php: '8.5'
+                    -   typo3: '12'
+                        php: '8.6'
+        steps:
+            -   uses: actions/checkout@v7
+            -   name: Run functional tests
+                run: Build/Scripts/runTests.sh -t ${{ matrix.typo3 }} -p ${{ matrix.php }}
